@@ -3,7 +3,9 @@
 Projekt pri predmetu Napredna informacijska varnost.
 **Skupina:** Marko Kramer (vodja), Gašper Hriberšek, Filip Škrget
 
-> **Stanje:** Prvi mejnik je v razvoju. Na voljo so okolje, osnovna agenta in skripta za vrednotenje.
+> **Stanje:** Prvi mejnik je v razvoju. Okolje in oba osnovna agenta so preizkušeni. Za skupno primerjavo še čakamo na naučena modela DQN-S in PPO-S.
+
+[Filipov del članka](paper/filip-skrget.md) · [Meritve za tabelo 1](results/mejnik1-osnovna-agenta.csv)
 
 ## Zagon prvega mejnika
 
@@ -36,7 +38,7 @@ Ko sta na voljo oba shranjena modela, za skupno primerjavo izvedi ukaz
 .\.venv\Scripts\python -m src.evaluate --episodes 3 --seed 1000 --dqn models/dqn-s.zip --ppo models/ppo-s.zip
 ```
 
-Vsak zagon prepiše `results/evaluation.csv`. Z možnostjo `--output` izberi drugo datoteko. Vsaka vrstica vsebuje meritve enega branilca proti enemu napadalcu. Semena in dolžina epizode so poskusne nastavitve.
+Vrednotenje privzeto vključuje oba napadalca. Vsak zagon prepiše `results/evaluation.csv`. Z možnostjo `--output` izberi drugo datoteko. Vsaka vrstica vsebuje meritve enega branilca proti enemu napadalcu. Semena in dolžina epizode so poskusne nastavitve.
 
 ### Metoda in merila za vmesno oddajo
 
@@ -86,12 +88,12 @@ Začetni predlog velikosti sta dve skriti plasti po 64 nevronov (S) in dve po 25
 
 **Zakaj CAGE Challenge 2:** ima enega branilca, pripravljen scenarij in dva različna napadalca, kar ustreza naši primerjavi. Novejši CAGE Challenge 4 je večagentni in bi projekt po nepotrebnem zapletel.
 
-**Znano tveganje:** CybORG uporablja starejši vmesnik `gym`, Stable-Baselines3 pa `gymnasium`. Potrebujemo svojo ovojnico, ki pretvori:
+**Združljivost.** CybORG uporablja starejši vmesnik `gym`, Stable-Baselines3 pa `gymnasium`. Ovojnica v `src/env` pretvori oba klica.
 
 - `reset()` → `(obs, info)`
 - `step()` → `(obs, reward, terminated, truncated, info)`
 
-Zato je okolje prvi korak projekta. Ko deluje, različice knjižnic zapišemo v `requirements.txt`.
+Preizkušene različice so v `requirements.txt`. Ob zagonu se lahko izpiše opozorilo o zastareli knjižnici `gym`, ki jo uporablja CybORG.
 
 ## 4. Zasnova eksperimenta
 
