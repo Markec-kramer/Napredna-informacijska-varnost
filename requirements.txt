@@ -1,0 +1,7 @@
+-e git+https://github.com/cage-challenge/CybORG.git@f3899dad8f9f0bd69112d0108b23ee21c29ce506#egg=CybORG
+numpy==1.26.4
+gym==0.26.2
+gymnasium==1.0.0
+stable-baselines3==2.4.1
+torch==2.5.1
+setuptools==75.8.0

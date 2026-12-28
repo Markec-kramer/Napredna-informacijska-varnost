@@ -3,7 +3,48 @@
 Projekt pri predmetu Napredna informacijska varnost.
 **Skupina:** Marko Kramer (vodja), Gašper Hriberšek, Filip Škrget
 
-> **Stanje:** načrtovanje. Kode še ni; struktura in koraki spodaj so načrt za prvi mejnik in končno oddajo.
+> **Stanje:** Prvi mejnik je v razvoju. Na voljo so okolje, osnovna agenta in skripta za vrednotenje.
+
+## Zagon prvega mejnika
+
+V korenski mapi projekta uporabi Python 3.11 in Git. V PowerShellu izvedi naslednje ukaze.
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python -m pip install -U pip
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python -m pytest -q
+.\.venv\Scripts\python -m src.evaluate --episodes 3 --seed 1000
+```
+
+Če imaš nameščen uv, lahko prva dva ukaza nadomestiš z `uv venv --python 3.11 --seed`. CybORG je nameščen v razvojnem načinu, da so datoteke scenarijev dostopne. Ohrani njegov imenik v virtualnem okolju.
+
+Za učenje DQN in PPO uporabi samo privzeti scenarij z napadalcem B_lineAgent.
+
+```python
+from src.env import make_env
+
+env = make_env(max_steps=100)
+obs, info = env.reset(seed=1)
+obs, reward, terminated, truncated, info = env.step(env.action_space.sample())
+env.close()
+```
+
+Ko sta na voljo oba shranjena modela, za skupno primerjavo izvedi ukaz
+
+```powershell
+.\.venv\Scripts\python -m src.evaluate --episodes 3 --seed 1000 --dqn models/dqn-s.zip --ppo models/ppo-s.zip
+```
+
+Vsak zagon prepiše `results/evaluation.csv`. Z možnostjo `--output` izberi drugo datoteko. Vsaka vrstica vsebuje meritve enega branilca proti enemu napadalcu. Semena in dolžina epizode so poskusne nastavitve.
+
+### Metoda in merila za vmesno oddajo
+
+V simulaciji Scenario2 branilec prejme štiri bite na računalnik. Prva dva opisujeta dejavnost, druga dva stopnjo ogroženosti. Naključni agent enakomerno izbira med ukrepi. Agent s pravili pri uporabniškem dostopu odstrani sumljive procese, pri neznanem ali privilegiranem dostopu obnovi računalnik in ob sumljivi dejavnosti sproži analizo. Sicer spremlja omrežje.
+
+Obramba uspe, če v celotni epizodi ni uspešnega ukrepa Impact na Op_Server0. Podatek o ukrepu napadalca uporablja samo vrednotenje. Za vsako dvojico poročamo delež uspešnih obramb, povprečje in populacijski standardni odklon vsot nagrad. Po desetih ogrevalnih klicih merimo samo čas klica predict za posamezno opazovanje. Mediano in 95. percentil podamo v milisekundah. Modela SB3 izvajamo na CPU z eno nitjo PyTorch.
+
+
 
 ## 1. Kaj delamo
 
