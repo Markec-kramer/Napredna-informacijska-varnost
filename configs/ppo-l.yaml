@@ -1,0 +1,17 @@
+# PPO-L: večji model. Vsi koraki, velikosti in semena so predlog do skupne potrditve.
+name: ppo-l
+net_arch: [256, 256]        # skriti plasti, ločeni za aktorja in kritika
+total_steps: 300000
+max_steps: 100              # dolžina epizode
+n_envs: 4                   # vzporedna okolja, vsako v svojem procesu
+normalize_reward: true      # samo med učenjem, shranjeni model tega ne potrebuje
+
+ppo:
+  learning_rate: 0.0003
+  n_steps: 512              # korakov na okolje pred vsako posodobitvijo
+  batch_size: 128
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.01

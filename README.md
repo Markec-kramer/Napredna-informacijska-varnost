@@ -3,9 +3,9 @@
 Projekt pri predmetu Napredna informacijska varnost.
 **Skupina:** Marko Kramer (vodja), Gašper Hriberšek, Filip Škrget
 
-> **Stanje:** Prvi mejnik je v razvoju. Okolje in oba osnovna agenta so preizkušeni. Za skupno primerjavo še čakamo na naučena modela DQN-S in PPO-S.
+> **Stanje:** Prvi mejnik je v razvoju. Okolje in oba osnovna agenta so preizkušeni. Poskusna modela PPO sta naučena. Za skupno primerjavo še čakamo na naučeni model DQN-S.
 
-[Filipov del članka](paper/filip-skrget.md) · [Meritve za tabelo 1](results/mejnik1-osnovna-agenta.csv)
+[Filipov del članka](paper/filip-skrget.md) · [Gašperjev del članka](paper/gasper-hribersek.md) · [Meritve PPO](results/mejnik1-ppo.csv) · [Meritve za tabelo 1](results/mejnik1-osnovna-agenta.csv)
 
 ## Zagon prvega mejnika
 
@@ -39,6 +39,27 @@ Ko sta na voljo oba shranjena modela, za skupno primerjavo izvedi ukaz
 ```
 
 Vrednotenje privzeto vključuje oba napadalca. Vsak zagon prepiše `results/evaluation.csv`. Z možnostjo `--output` izberi drugo datoteko. Vsaka vrstica vsebuje meritve enega branilca proti enemu napadalcu. Semena in dolžina epizode so poskusne nastavitve.
+
+### Učenje in meritve PPO
+
+```powershell
+# Kratek preizkus brez CybORG
+.\.venv\Scripts\python -m src.train_ppo --config configs/ppo-s.yaml --env CartPole-v1 --steps 20000
+
+# Poskusna modela
+.\.venv\Scripts\python -m src.train_ppo --config configs/ppo-s.yaml --seed 0 --output models/ppo-s.zip
+.\.venv\Scripts\python -m src.train_ppo --config configs/ppo-l.yaml --seed 0 --output models/ppo-l.zip
+
+# Meritve, vključno s številom parametrov
+.\.venv\Scripts\python -m src.measure_ppo models/ppo-s.zip models/ppo-l.zip --episodes 3 --output results/mejnik1-ppo.csv
+
+# Iskanje hiperparametrov na validacijskih semenih
+.\.venv\Scripts\python -m src.tune_ppo --config configs/ppo-s.yaml --trials 10
+```
+
+Brez `--output` se model shrani kot `models/<ime>-seed<seme>.zip`. Ob modelu nastaneta še datoteki `.json` z nastavitvami in `.csv` s potekom učenja. Nastavitve so v mapi `configs/`. Semena za učenje (od 10000), validacijo (od 500) in test (od 1000) se ne prekrivajo.
+
+Skripta `src.evaluate` model iz možnosti `--ppo` vedno označi kot PPO-S. Za PPO-L zato uporabi `src.measure_ppo`.
 
 ### Metoda in merila za vmesno oddajo
 
@@ -194,6 +215,8 @@ Cilj je delujoča postavitev, ne končni rezultati.
 │   ├── agents/         # Filip: naključni agent in agent s pravili
 │   ├── train_dqn.py    # Marko
 │   ├── train_ppo.py    # Gašper
+│   ├── tune_ppo.py     # Gašper: iskanje hiperparametrov
+│   ├── measure_ppo.py  # Gašper: meritve modelov PPO
 │   ├── evaluate.py     # Filip: skupno vrednotenje vseh agentov
 │   └── plots.py        # Filip: tabele in grafi
 ├── models/             # naučeni modeli
