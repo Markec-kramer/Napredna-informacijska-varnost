@@ -53,13 +53,31 @@ Vrednotenje privzeto vključuje oba napadalca. Vsak zagon prepiše `results/eval
 # Meritve, vključno s številom parametrov
 .\.venv\Scripts\python -m src.measure_ppo models/ppo-s.zip models/ppo-l.zip --episodes 3 --output results/mejnik1-ppo.csv
 
-# Iskanje hiperparametrov na validacijskih semenih
-.\.venv\Scripts\python -m src.tune_ppo --config configs/ppo-s.yaml --trials 10
+# Iskanje hiperparametrov za PPO-S in PPO-L hkrati, na validacijskih semenih
+.\.venv\Scripts\python -m src.tune_overnight
 ```
 
 Brez `--output` se model shrani kot `models/<ime>-seed<seme>.zip`. Ob modelu nastaneta še datoteki `.json` z nastavitvami in `.csv` s potekom učenja. Nastavitve so v mapi `configs/`. Semena za učenje (od 10000), validacijo (od 500) in test (od 1000) se ne prekrivajo.
 
 Skripta `src.evaluate` model iz možnosti `--ppo` vedno označi kot PPO-S. Za PPO-L zato uporabi `src.measure_ppo`.
+
+Prekinjeno iskanje nadaljuješ z istim ukazom, končani poskusi se ohranijo. Rezultati in dnevnika so v `results/ppo-s-tuning.*` in `results/ppo-l-tuning.*`.
+
+**Predlog skupnih nastavitev za DQN in PPO** (do potrditve skupine)
+
+| Nastavitev | Vrednost |
+|---|---|
+| Koraki učenja na model | 300 000 |
+| Dolžina epizode | 100 |
+| Vzporedna okolja | 4 |
+| Skriti plasti | S: 2 × 64, L: 2 × 256, ReLU |
+| Faktor diskontiranja | 0,99 |
+| Skaliranje nagrade med učenjem | da |
+| Poskusi iskanja na model | 10, učno seme 0 |
+| Stopnja učenja, možnosti pri iskanju | 0,0001, 0,0003, 0,001 |
+| Velikost paketa, možnosti pri iskanju | 64, 128, 256 |
+| Validacija | 50 epizod, semena od 500, samo B_lineAgent |
+| Učna semena končnih modelov | 0, 1, 2 |
 
 ### Metoda in merila za vmesno oddajo
 
@@ -216,6 +234,7 @@ Cilj je delujoča postavitev, ne končni rezultati.
 │   ├── train_dqn.py    # Marko
 │   ├── train_ppo.py    # Gašper
 │   ├── tune_ppo.py     # Gašper: iskanje hiperparametrov
+│   ├── tune_overnight.py # Gašper: iskanje za PPO-S in PPO-L hkrati
 │   ├── measure_ppo.py  # Gašper: meritve modelov PPO
 │   ├── evaluate.py     # Filip: skupno vrednotenje vseh agentov
 │   └── plots.py        # Filip: tabele in grafi

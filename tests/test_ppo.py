@@ -82,3 +82,19 @@ def test_tuning_csv(tiny_config, tmp_path):
     rows = read_csv(output)
     assert [row["trial"] for row in rows] == ["0", "1"]
     assert float(rows[0]["learning_rate"]) == 0.0003
+
+
+def test_tuning_continues_and_rejects_other_settings(tiny_config, tmp_path):
+    output = tmp_path / "tuning.csv"
+    common = ["--config", str(tiny_config), "--steps", "32", "--output", str(output)]
+    tune_ppo.main([*common, "--episodes", "1", "--trials", "1"])
+    first = read_csv(output)
+    tune_ppo.main([*common, "--episodes", "1", "--trials", "2"])
+    rows = read_csv(output)
+    assert [row["trial"] for row in rows] == ["0", "1"]
+    assert rows[0] == first[0]  # kept, not run again
+    assert {row["gamma"] for row in rows} == {"0.99"}  # shared with DQN, not searched
+
+    with pytest.raises(SystemExit, match="other settings"):
+        tune_ppo.main([*common, "--episodes", "2", "--trials", "2"])
+    assert read_csv(output) == rows
