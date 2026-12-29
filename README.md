@@ -170,8 +170,6 @@ Praktični del je povzet po prvi oddaji. Delitev članka je predlog, ker je tam 
 
 ## 6. Vrstni red dela
 
-**Prvi začne Filip**, ker brez delujočega okolja agentov ne moremo učiti. Marko in Gašper nato delata **hkrati**, saj DQN in PPO nista odvisna drug od drugega.
-
 ```mermaid
 flowchart LR
     A["1. Filip<br/>okolje in ovojnica"] --> B["2. Filip<br/>osnovna agenta in meritve"]
@@ -184,7 +182,6 @@ flowchart LR
     F --> G["5. Marko<br/>oddaja"]
 ```
 
-Da Marko in Gašper med 1. korakom ne čakata, pripravita skripti za učenje na preprostem okolju `CartPole-v1`, urejata ogrodje članka in zbirko virov. Pozneje zamenjata samo okolje.
 
 ### Del A: prvi mejnik (vmesna oddaja)
 
